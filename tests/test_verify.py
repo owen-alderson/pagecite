@@ -34,6 +34,11 @@ def test_squash_keeps_decimal_commas_apart_from_integers():
     assert verify.squash("Hello, 1,234 units") == "hello1,234units"
 
 
+def test_quote_matches_across_a_space_after_a_comma_between_digits():
+    pages = ["Revenue rose to 1, 234 units last year"]
+    assert verify.check_quote("revenue rose to 1,234 units last year", [1], pages).status == VERIFIED
+
+
 def test_quote_with_a_different_number_is_not_verified_against_a_decimal_comma():
     pages = ["The operating margin rose to 4,2 % in 2024."]
     assert verify.check_quote("operating margin rose to 42 % in 2024", [1], pages).status == FLAGGED
@@ -48,9 +53,11 @@ def test_quote_with_a_different_number_is_not_verified_against_a_decimal_comma()
     ("$4.2bn and 37%", {4.2, 37.0}),
     ("no numbers here", set()),
     ("1,234,567.89", {1234567.89}),
-    ("4,2 %", {4.0, 2.0}),  # a decimal comma is not a thousands separator
-    ("sections 2,3 and 5", {2.0, 3.0, 5.0}),
-    ("1,2345", {1.0, 2345.0}),
+    ("4,2 %", {4.2}),  # a comma before one or two digits is a decimal comma
+    ("12,5 %", {12.5}),
+    ("1 234,5 million", {1234.5}),
+    ("1,23,45,678", {12345678.0}),  # Indian grouping
+    ("2019,2020 and 2021", {2019.0, 2020.0, 2021.0}),
 ])
 def test_numbers(text, expected):
     assert verify.numbers(text) == expected
@@ -191,6 +198,16 @@ def test_check_ok_property():
     assert Check(VERIFIED).ok and Check(CITED).ok and not Check(FLAGGED).ok
 
 
-def test_a_decimal_comma_on_the_page_does_not_verify_a_bigger_number():
-    check = verify.check_value("42%", [1], ["Operating margin rose to 4,2 % in 2024."])
-    assert check == Check(FLAGGED, "42 not on the cited page")
+@pytest.mark.parametrize("value,page", [
+    ("42%", "Operating margin rose to 4,2 % in 2024."),
+    ("12%", "Growth was 12,5 % in 2024."),  # neither half of a decimal comma counts on its own
+    ("5%", "Growth was 12,5 % in 2024."),
+    ("4,2 %", "Margin rose to 4,5 % in 2 of 4 regions."),
+    ("45678", "Sales of 1,23,45,678 units."),
+])
+def test_a_decimal_comma_or_grouping_never_verifies_a_different_number(value, page):
+    assert verify.check_value(value, [1], [page]).status == FLAGGED
+
+
+def test_a_decimal_comma_verifies_the_same_number_written_with_a_point():
+    assert verify.check_value("12.5%", [1], ["Growth was 12,5 % in 2024."]).status == VERIFIED
