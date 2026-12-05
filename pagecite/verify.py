@@ -36,7 +36,8 @@ def squash(text: str) -> str:
     return re.sub(r"(?!(?<=\d)\.(?=\d))[\W_]", "", text)
 
 
-NUMBER = re.compile(r"\d(?:[\d,]|(?<=\d)[   ](?=\d{3}\b))*(?:\.\d+)?")
+# a comma groups thousands only when exactly three digits follow, so "4,2" is not 42
+NUMBER = re.compile(r"\d(?:\d|,(?=\d{3}(?!\d))|(?<=\d)[   ](?=\d{3}\b))*(?:\.\d+)?")
 
 
 def numbers(text: str) -> set[float]:
