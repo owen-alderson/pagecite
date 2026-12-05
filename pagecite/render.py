@@ -104,5 +104,5 @@ def markdown(summary: Summary, doc: dict, pages: list[str]) -> str:
 def write_note(summary: Summary, doc: dict, pages: list[str], folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{slug(summary.title or doc['title'])}.md"
-    path.write_text(markdown(summary, doc, pages))
+    path.write_text(markdown(summary, doc, pages), encoding="utf-8")
     return path

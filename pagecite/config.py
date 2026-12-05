@@ -11,7 +11,7 @@ def load_env(path: Path) -> None:
     """Load KEY=VALUE lines into os.environ without overriding variables already set."""
     if not path.exists():
         return
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             key, _, value = line.partition("=")
