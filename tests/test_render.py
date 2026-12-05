@@ -95,6 +95,9 @@ def test_write_note_never_overwrites_another_documents_note(tmp_path, document):
     other = render.write_note(summary, {**DOC, "source": "other.pdf"}, document.pages, folder)
     assert other == folder / "Battery Storage Outlook (2).md"
     assert '"battery-outlook.pdf"' in first.read_text(encoding="utf-8")
+    first.write_text(first.read_text(encoding="utf-8").replace('"battery-outlook.pdf"', "battery-outlook.pdf"),
+                     encoding="utf-8")  # as Obsidian's property editor rewrites it
+    assert render.write_note(summary, DOC, document.pages, folder) == first
     mine = folder / "Notes.md"
     mine.write_text("my own notes", encoding="utf-8")
     assert render.write_note(Summary.from_json({**GOOD_SUMMARY, "title": "Notes"}), DOC, document.pages, folder).name == "Notes (2).md"
