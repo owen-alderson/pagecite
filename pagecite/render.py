@@ -103,6 +103,11 @@ def markdown(summary: Summary, doc: dict, pages: list[str]) -> str:
 
 def write_note(summary: Summary, doc: dict, pages: list[str], folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{slug(summary.title or doc['title'])}.md"
+    stem = slug(summary.title or doc["title"])
+    path, n = folder / f"{stem}.md", 2
+    # Refresh this PDF's own note, but never replace a note for another PDF or one you wrote.
+    own = f"source: {json.dumps(doc['source'], ensure_ascii=False)}"
+    while path.exists() and own not in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        path, n = folder / f"{stem} ({n}).md", n + 1
     path.write_text(markdown(summary, doc, pages), encoding="utf-8")
     return path
