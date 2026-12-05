@@ -86,3 +86,16 @@ def test_write_note(tmp_path, document):
     path = render.write_note(Summary.from_json(GOOD_SUMMARY), DOC, document.pages, tmp_path / "Papers")
     assert path == tmp_path / "Papers" / "Battery Storage Outlook.md"
     assert path.read_text(encoding="utf-8").startswith("---\ntitle: ")
+
+
+def test_write_note_never_overwrites_another_documents_note(tmp_path, document):
+    summary, folder = Summary.from_json(GOOD_SUMMARY), tmp_path / "Papers"
+    first = render.write_note(summary, DOC, document.pages, folder)
+    assert render.write_note(summary, DOC, document.pages, folder) == first  # same PDF: refreshed in place
+    other = render.write_note(summary, {**DOC, "source": "other.pdf"}, document.pages, folder)
+    assert other == folder / "Battery Storage Outlook (2).md"
+    assert '"battery-outlook.pdf"' in first.read_text(encoding="utf-8")
+    mine = folder / "Notes.md"
+    mine.write_text("my own notes", encoding="utf-8")
+    assert render.write_note(Summary.from_json({**GOOD_SUMMARY, "title": "Notes"}), DOC, document.pages, folder).name == "Notes (2).md"
+    assert mine.read_text(encoding="utf-8") == "my own notes"
