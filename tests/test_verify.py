@@ -29,6 +29,16 @@ def test_squash_keeps_decimal_points_apart_from_integers():
     assert verify.squash("rose 4.2%") != verify.squash("rose 42%")
 
 
+def test_squash_keeps_decimal_commas_apart_from_integers():
+    assert verify.squash("rose 4,2%") != verify.squash("rose 42%")
+    assert verify.squash("Hello, 1,234 units") == "hello1,234units"
+
+
+def test_quote_with_a_different_number_is_not_verified_against_a_decimal_comma():
+    pages = ["The operating margin rose to 4,2 % in 2024."]
+    assert verify.check_quote("operating margin rose to 42 % in 2024", [1], pages).status == FLAGGED
+
+
 @pytest.mark.parametrize("text,expected", [
     ("41.5 GW", {41.5}),
     ("USD 115 per kWh", {115.0}),
