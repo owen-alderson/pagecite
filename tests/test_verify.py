@@ -38,6 +38,9 @@ def test_squash_keeps_decimal_points_apart_from_integers():
     ("$4.2bn and 37%", {4.2, 37.0}),
     ("no numbers here", set()),
     ("1,234,567.89", {1234567.89}),
+    ("4,2 %", {4.0, 2.0}),  # a decimal comma is not a thousands separator
+    ("sections 2,3 and 5", {2.0, 3.0, 5.0}),
+    ("1,2345", {1.0, 2345.0}),
 ])
 def test_numbers(text, expected):
     assert verify.numbers(text) == expected
@@ -176,3 +179,8 @@ def test_worst():
 
 def test_check_ok_property():
     assert Check(VERIFIED).ok and Check(CITED).ok and not Check(FLAGGED).ok
+
+
+def test_a_decimal_comma_on_the_page_does_not_verify_a_bigger_number():
+    check = verify.check_value("42%", [1], ["Operating margin rose to 4,2 % in 2024."])
+    assert check == Check(FLAGGED, "42 not on the cited page")
