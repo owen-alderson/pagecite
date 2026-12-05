@@ -57,6 +57,7 @@ def test_quote_with_a_different_number_is_not_verified_against_a_decimal_comma()
     ("12,5 %", {12.5}),
     ("1 234,5 million", {1234.5}),
     ("1,23,45,678", {12345678.0}),  # Indian grouping
+    ("₹1,23,456.78", {123456.78}),
     ("2019,2020 and 2021", {2019.0, 2020.0, 2021.0}),
 ])
 def test_numbers(text, expected):
@@ -204,6 +205,7 @@ def test_check_ok_property():
     ("5%", "Growth was 12,5 % in 2024."),
     ("4,2 %", "Margin rose to 4,5 % in 2 of 4 regions."),
     ("45678", "Sales of 1,23,45,678 units."),
+    ("123456", "Net profit ₹1,23,456.78 in FY24."),
 ])
 def test_a_decimal_comma_or_grouping_never_verifies_a_different_number(value, page):
     assert verify.check_value(value, [1], [page]).status == FLAGGED
