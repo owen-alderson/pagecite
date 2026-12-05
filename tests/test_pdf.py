@@ -121,6 +121,6 @@ def test_is_url():
 
 def test_find_pdfs(tmp_path):
     for name in ["b.pdf", "a.PDF", "notes.txt"]:
-        (tmp_path / name).write_text("x")
+        (tmp_path / name).write_text("x", encoding="utf-8")
     (tmp_path / "sub.pdf").mkdir()
     assert [p.name for p in pdf.find_pdfs(tmp_path)] == ["a.PDF", "b.pdf"]

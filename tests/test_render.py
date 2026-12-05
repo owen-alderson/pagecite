@@ -85,4 +85,4 @@ def test_slug():
 def test_write_note(tmp_path, document):
     path = render.write_note(Summary.from_json(GOOD_SUMMARY), DOC, document.pages, tmp_path / "Papers")
     assert path == tmp_path / "Papers" / "Battery Storage Outlook.md"
-    assert path.read_text().startswith("---\ntitle: ")
+    assert path.read_text(encoding="utf-8").startswith("---\ntitle: ")
