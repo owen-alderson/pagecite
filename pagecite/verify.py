@@ -34,18 +34,23 @@ class Check:
 def squash(text: str) -> str:
     """Lowercase letters and digits only, keeping a '.' or ',' between digits."""
     text = unicodedata.normalize("NFKC", text).replace("­", "").casefold()
+    text = re.sub(r"(?<=\d),\s+(?=\d)", ",", text)  # "1, 234" as extraction sometimes wraps it
     return re.sub(r"(?!(?<=\d)[.,](?=\d))[\W_]", "", text)
 
 
-# a comma groups thousands only when exactly three digits follow, so "4,2" is not 42
-NUMBER = re.compile(r"\d(?:\d|,(?=\d{3}(?!\d))|(?<=\d)[   ](?=\d{3}\b))*(?:\.\d+)?")
+# A comma joins thousands only before exactly three digits; before one or two digits it is a decimal
+# comma ("12,5" is 12.5). Either way a figure is never split into two numbers that could each match.
+NUMBER = re.compile(r"\d{1,2}(?:,\d{2})+,\d{3}(?!\d)"  # Indian grouping: 1,23,45,678
+                    r"|\d(?:\d|,(?=\d{3}(?!\d))|(?<=\d)[   ](?=\d{3}\b))*(?:\.\d+|,\d{1,2}(?!\d))?")
 
 
 def numbers(text: str) -> set[float]:
     out = set()
     for raw in NUMBER.findall(unicodedata.normalize("NFKC", text)):
         try:
-            out.add(float(re.sub(r"[,\s  ]", "", raw)))
+            decimal_comma = re.search(r",\d{1,2}$", raw)
+            digits = re.sub(r"[,\s  ]", "", raw[:decimal_comma.start()] if decimal_comma else raw)
+            out.add(float(digits + ("." + decimal_comma[0][1:] if decimal_comma else "")))
         except ValueError:
             pass
     return out
