@@ -40,7 +40,7 @@ def squash(text: str) -> str:
 
 # A comma joins thousands only before exactly three digits; before one or two digits it is a decimal
 # comma ("12,5" is 12.5). Either way a figure is never split into two numbers that could each match.
-NUMBER = re.compile(r"\d{1,2}(?:,\d{2})+,\d{3}(?!\d)"  # Indian grouping: 1,23,45,678
+NUMBER = re.compile(r"\d{1,2}(?:,\d{2})+,\d{3}(?!\d)(?:\.\d+)?"  # Indian grouping: 1,23,45,678.90
                     r"|\d(?:\d|,(?=\d{3}(?!\d))|(?<=\d)[   ](?=\d{3}\b))*(?:\.\d+|,\d{1,2}(?!\d))?")
 
 
