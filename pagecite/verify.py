@@ -2,7 +2,8 @@
 
 - Pages must exist.
 - A quote must appear on the page(s) it cites. Matching ignores case, punctuation, spacing,
-  ligatures and words split across lines, but keeps decimal points, so "4.2" never matches "42".
+  ligatures and words split across lines, but keeps a point or comma between digits, so "4.2"
+  and "4,2" never match "42".
   An ellipsis splits a quote into parts that must appear in order.
 - A data point's numbers must all appear on the cited page(s).
 
@@ -31,9 +32,9 @@ class Check:
 
 
 def squash(text: str) -> str:
-    """Lowercase letters and digits only, keeping a '.' between digits."""
+    """Lowercase letters and digits only, keeping a '.' or ',' between digits."""
     text = unicodedata.normalize("NFKC", text).replace("­", "").casefold()
-    return re.sub(r"(?!(?<=\d)\.(?=\d))[\W_]", "", text)
+    return re.sub(r"(?!(?<=\d)[.,](?=\d))[\W_]", "", text)
 
 
 # a comma groups thousands only when exactly three digits follow, so "4,2" is not 42
