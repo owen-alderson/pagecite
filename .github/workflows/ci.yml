@@ -17,4 +17,6 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e '.[dev]'
-      - run: pytest -q
+      - run: pytest -q -W error::EncodingWarning
+        env:
+          PYTHONWARNDEFAULTENCODING: "1"  # a file opened without an encoding breaks on Windows
