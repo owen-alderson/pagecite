@@ -1,4 +1,7 @@
 import json
+import time
+
+import pytest
 
 from pagecite import render
 from pagecite.summarize import Summary
@@ -102,3 +105,17 @@ def test_write_note_never_overwrites_another_documents_note(tmp_path, document):
     mine.write_text("my own notes", encoding="utf-8")
     assert render.write_note(Summary.from_json({**GOOD_SUMMARY, "title": "Notes"}), DOC, document.pages, folder).name == "Notes (2).md"
     assert mine.read_text(encoding="utf-8") == "my own notes"
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="needs time.tzset")
+def test_summarized_date_is_the_local_date(monkeypatch):
+    """Stored in UTC; 02:30 UTC on 12 Oct is still the evening of 11 Oct in New York."""
+    monkeypatch.setenv("TZ", "America/New_York")
+    time.tzset()
+    try:
+        md = render.markdown(Summary.from_json(GOOD_SUMMARY), {**DOC, "summarized_at": "2026-10-12T02:30:00+00:00"},
+                             ["The average pack price fell to USD 115 per kWh."] * 3)
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    assert 'summarized: "2026-10-11"' in md

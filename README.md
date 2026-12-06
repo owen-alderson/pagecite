@@ -13,7 +13,7 @@ verified**, with the reason, so a wrong page or a mangled figure never passes as
 [![PyPI](https://img.shields.io/pypi/v/pagecite)](https://pypi.org/project/pagecite/)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
 
-![pagecite demo: a checked summary with five verified claims and two flagged ones](docs/demo.gif)
+![pagecite demo: a checked summary with five verified claims and two flagged ones](https://raw.githubusercontent.com/owen-alderson/pagecite/main/docs/demo.gif)
 
 <sub>`pagecite demo`: a fictional report and a sample summary bundled with pagecite (no API call),
 with two claims deliberately wrong. The checks are the real ones.</sub>
@@ -30,7 +30,7 @@ pagecite splits the work:
 | | Who | What |
 |---|---|---|
 | **Writes** | Claude (`claude-opus-5-5`) | Reads the PDF page by page and returns a structured summary. Every argument and data point carries its page numbers and a verbatim quote. |
-| **Checks** | Plain code, [`verify.py`](pagecite/verify.py) | Finds each quote on its cited page and each number in the data points on that page. No model, so no second opinion that can also be wrong. |
+| **Checks** | Plain code, [`verify.py`](https://github.com/owen-alderson/pagecite/blob/main/pagecite/verify.py) | Finds each quote on its cited page and each number in the data points on that page. No model, so no second opinion that can also be wrong. |
 | **Decides** | You | Verified claims are marked ✓. Flagged ones stay in, marked ⚠ with the reason ("quote is on p. 7, not the cited p. 5", "27 not on the cited page"). |
 
 ## What it does
@@ -82,7 +82,7 @@ pagecite ask "what did they measure, and on what data?" --doc 1
 
 ## What counts as verified
 
-[`verify.py`](pagecite/verify.py) is short and has no dependencies, so the rules are easy to check:
+[`verify.py`](https://github.com/owen-alderson/pagecite/blob/main/pagecite/verify.py) is short and has no dependencies, so the rules are easy to check:
 
 - **Quotes** must appear on the page(s) they cite. Matching ignores case, punctuation, spacing,
   ligatures (`ﬁ`) and words split across lines (`con-`/`straint`), but keeps decimal points, so
@@ -131,7 +131,7 @@ check result), `ask_library`, `search`, `read` (page text) and `documents`. `sea
 
 ## Configuration
 
-In `~/.pagecite/.env` or the environment (see [`.env.example`](.env.example)):
+In `~/.pagecite/.env` or the environment (see [`.env.example`](https://github.com/owen-alderson/pagecite/blob/main/.env.example)):
 
 | Variable | Default | |
 |---|---|---|

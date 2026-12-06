@@ -33,6 +33,8 @@ pagecite = "pagecite.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/owen-alderson/pagecite"
+Source = "https://github.com/owen-alderson/pagecite"
+Issues = "https://github.com/owen-alderson/pagecite/issues"
 
 [tool.hatch.build.targets.sdist]
 exclude = ["docs/*.gif", "docs/*.png"]

@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 from . import verify
@@ -63,6 +63,11 @@ def slug(title: str) -> str:
     return re.sub(r"\s+", " ", cleaned)[:120] or "Untitled"
 
 
+def summarized_on(stamp: str | None) -> str:
+    """The local date of a stored UTC timestamp, so the note is dated the day it was made where you are."""
+    return (datetime.fromisoformat(stamp).astimezone().date() if stamp else date.today()).isoformat()
+
+
 def markdown(summary: Summary, doc: dict, pages: list[str]) -> str:
     counts = summary.counts(pages)
     title = summary.title or doc["title"]
@@ -70,7 +75,7 @@ def markdown(summary: Summary, doc: dict, pages: list[str]) -> str:
         "title": title,
         "source": doc["source"],
         "pages": doc["page_count"],
-        "summarized": (doc.get("summarized_at") or date.today().isoformat())[:10],
+        "summarized": summarized_on(doc.get("summarized_at")),
         "model": summary.model,
         "verified": counts[verify.VERIFIED],
         "flagged": counts[verify.FLAGGED],
