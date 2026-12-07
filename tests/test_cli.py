@@ -82,7 +82,7 @@ def test_summarize_folder(env, capsys, tmp_path):
     folder.mkdir()
     (folder / "a.pdf").write_bytes(make_pdf(["Alpha paper text about storage"]))
     (folder / "b.pdf").write_bytes(make_pdf(["Beta paper text about wind"]))
-    (folder / "readme.txt").write_text("x")
+    (folder / "readme.txt").write_text("x", encoding="utf-8")
     code, out, err = run(capsys, "summarize", str(folder))
     assert code == 0 and len(env.calls) == 2
     assert "[1/2]" in err and "[2/2]" in err and "─" * 60 in out
@@ -176,7 +176,7 @@ def test_db_flag(env, capsys, pdf_file, tmp_path):
 
 def test_env_file_is_loaded(env, capsys, tmp_path, monkeypatch, pdf_file):
     monkeypatch.delenv("PAGECITE_MODEL", raising=False)
-    (tmp_path / ".env").write_text("PAGECITE_MODEL=claude-sonnet-5-5\n")
+    (tmp_path / ".env").write_text("PAGECITE_MODEL=claude-sonnet-5-5\n", encoding="utf-8")
     run(capsys, "summarize", str(pdf_file))
     assert env.calls[0]["model"] == "claude-sonnet-5-5"
 

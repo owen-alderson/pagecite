@@ -108,6 +108,24 @@ def markdown(summary: Summary, doc: dict, pages: list[str]) -> str:
 
 def write_note(summary: Summary, doc: dict, pages: list[str], folder: Path) -> Path:
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{slug(summary.title or doc['title'])}.md"
-    path.write_text(markdown(summary, doc, pages))
+    stem = slug(summary.title or doc["title"])
+    path, n = folder / f"{stem}.md", 2
+    # Refresh this PDF's own note, but never replace a note for another source or one you wrote.
+    while path.exists() and _note_source(path) != doc["source"]:
+        path, n = folder / f"{stem} ({n}).md", n + 1
+    path.write_text(markdown(summary, doc, pages), encoding="utf-8")
     return path
+
+
+def _note_source(path: Path) -> str | None:
+    """The source in a note's frontmatter, quoted or not (Obsidian drops quotes it doesn't need)."""
+    text = path.read_text(encoding="utf-8", errors="replace")
+    front = text.split("\n---", 1)[0] if text.startswith("---\n") else ""
+    found = re.search(r"^source: *(.+?) *$", front, re.MULTILINE)
+    if not found:
+        return None
+    value = found[1]
+    try:
+        return json.loads(value) if value.startswith('"') else value.strip("'")
+    except ValueError:
+        return value
